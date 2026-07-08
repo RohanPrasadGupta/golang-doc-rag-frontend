@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Document RAG Frontend
 
-## Getting Started
+A clean, modern single-page app for uploading PDF documents and asking natural-language questions against a Go backend RAG service.
 
-First, run the development server:
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) 18+
+- The Go RAG backend running (default: `http://localhost:8080`)
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Backend URL
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+By default the app calls `http://localhost:8080`. To point at a different backend, create a `.env` file:
 
-## Learn More
+```bash
+cp .env.example .env
+```
 
-To learn more about Next.js, take a look at the following resources:
+```env
+VITE_API_BASE_URL=http://localhost:8080
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Restart the dev server after changing environment variables.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## CORS
 
-## Deploy on Vercel
+The Vite dev server runs on a different port than the Go backend. If browser requests are blocked, enable CORS on the backend for your frontend origin (e.g. `http://localhost:5173`). Do not disable browser security as a workaround.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command         | Description              |
+| --------------- | ------------------------ |
+| `npm run dev`   | Start development server |
+| `npm run build` | Production build         |
+| `npm run preview` | Preview production build |
+
+## Features
+
+- Drag-and-drop PDF upload with client-side validation
+- Document list with selectable scope (all documents or one PDF)
+- Q&A chat with Markdown-rendered answers
+- Loading states, error handling, and responsive layout
