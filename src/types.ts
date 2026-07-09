@@ -31,6 +31,11 @@ export interface DocumentsListResponse {
   Documents: Document[] | null;
 }
 
+export interface DeleteDocumentRequest {
+  id: string;
+  s3_path: string;
+}
+
 export interface AskRequest {
   question: string;
   document_id?: string;

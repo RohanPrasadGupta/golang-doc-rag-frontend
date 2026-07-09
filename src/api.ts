@@ -3,6 +3,7 @@ import type {
   ApiError,
   AskRequest,
   AskResponse,
+  DeleteDocumentRequest,
   DocumentsListResponse,
   HealthResponse,
   UploadResponse,
@@ -58,6 +59,18 @@ export async function listDocuments(): Promise<DocumentsListResponse> {
     response,
     "Failed to load documents",
   );
+}
+
+export async function deleteDocument(
+  payload: DeleteDocumentRequest,
+): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/documents`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  await handleResponse(response, "Failed to delete document");
 }
 
 export async function askQuestion(payload: AskRequest): Promise<AskResponse> {

@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { askQuestion, listDocuments, uploadDocument } from "./api";
+import {
+  askQuestion,
+  deleteDocument,
+  listDocuments,
+  uploadDocument,
+} from "./api";
 import AskPanel from "./components/AskPanel";
 import DocumentList from "./components/DocumentList";
 import UploadZone from "./components/UploadZone";
@@ -40,6 +45,14 @@ export default function App() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- standard fetch-on-mount pattern
     void fetchDocuments();
   }, [fetchDocuments]);
+
+  const handleDelete = async (document: Document) => {
+    await deleteDocument({ id: document.id, s3_path: document.s3_path });
+    if (selectedDocumentId === document.id) {
+      setSelectedDocumentId(null);
+    }
+    await fetchDocuments();
+  };
 
   const handleUpload = async (file: File) => {
     setIsUploading(true);
@@ -104,6 +117,7 @@ export default function App() {
               documents={documents}
               selectedDocumentId={selectedDocumentId}
               onSelect={setSelectedDocumentId}
+              onDelete={handleDelete}
               isLoading={isLoadingDocuments}
               error={documentsError}
             />
