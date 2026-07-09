@@ -109,7 +109,7 @@ export default function App() {
             />
           </aside>
 
-          <div className="flex min-h-[28rem] flex-col rounded-2xl border border-border bg-surface-raised p-5 shadow-sm lg:max-h-[calc(100vh-8rem)]">
+          <div className="flex min-h-112 flex-col rounded-2xl border border-border bg-surface-raised p-5 shadow-sm lg:max-h-[calc(100vh-8rem)]">
             <AskPanel
               selectedDocumentId={selectedDocumentId}
               documents={documents}
