@@ -12,21 +12,19 @@ export default function AnswerCard({
   scopeLabel,
 }: AnswerCardProps) {
   return (
-    <article className="rounded-xl border border-border bg-surface-raised p-4 shadow-sm">
+    <article className="rounded-md border border-border bg-surface-tint p-3 sm:p-4">
       <div className="mb-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted">
-          Question
+        <p className="section-label">Question</p>
+        <p className="mt-1 break-words text-sm font-medium text-ink">
+          {question}
         </p>
-        <p className="mt-1 text-sm font-medium text-slate-900">{question}</p>
         {scopeLabel && (
-          <p className="mt-1 text-xs text-muted">{scopeLabel}</p>
+          <p className="mt-1 break-words text-xs text-muted">{scopeLabel}</p>
         )}
       </div>
       <div className="border-t border-border pt-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted mb-2">
-          Answer
-        </p>
-        <div className="prose-answer text-sm">
+        <p className="section-label mb-1.5">Answer</p>
+        <div className="prose-answer break-words text-sm">
           <ReactMarkdown>{answer}</ReactMarkdown>
         </div>
       </div>
