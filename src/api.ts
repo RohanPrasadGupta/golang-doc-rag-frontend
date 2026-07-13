@@ -1,5 +1,7 @@
 import { API_BASE_URL } from "./config";
 import { parseCoverLetterResponse } from "./lib/coverLetter";
+import { pollUntil } from "./lib/poll";
+import { countAnalysisItems, extractAnalysisData } from "./lib/resume";
 import type {
   ApiError,
   AskRequest,
@@ -7,6 +9,7 @@ import type {
   CoverLetterResult,
   DeleteDocumentRequest,
   DeleteResumeRequest,
+  Document,
   DocumentsListResponse,
   GenerateCoverLetterRequest,
   GenerateResumeRequest,
@@ -21,28 +24,53 @@ import type {
 } from "./types";
 
 async function parseJson<T>(response: Response): Promise<T> {
-  const data = (await response.json()) as T;
-  return data;
+  const text = await response.text();
+  if (!text.trim()) return {} as T;
+  return JSON.parse(text) as T;
 }
 
-function extractErrorMessage(data: unknown, fallback: string): string {
+function extractErrorMessage(
+  data: unknown,
+  fallback: string,
+  status: number,
+): string {
   if (
     data &&
     typeof data === "object" &&
     "Message" in data &&
-    typeof (data as ApiError).Message === "string"
+    typeof (data as ApiError).Message === "string" &&
+    (data as ApiError).Message.trim()
   ) {
     return (data as ApiError).Message;
+  }
+  if (status === 429) {
+    return "Too many uploads. Limit is 10 per minute — wait a moment and try again.";
+  }
+  if (status === 413) {
+    return "File is too large. Maximum upload size is 10 MB.";
   }
   return fallback;
 }
 
-async function handleResponse<T>(response: Response, fallback: string): Promise<T> {
+async function handleResponse<T>(
+  response: Response,
+  fallback: string,
+): Promise<T> {
   const data = await parseJson<T | ApiError>(response);
   if (!response.ok) {
-    throw new Error(extractErrorMessage(data, fallback));
+    throw new Error(extractErrorMessage(data, fallback, response.status));
   }
   return data as T;
+}
+
+function uploadId(response: { ID?: string; id?: string }): string {
+  const id = response.ID ?? response.id;
+  if (!id) {
+    throw new Error(
+      "Upload was accepted but no id was returned. Cannot track processing.",
+    );
+  }
+  return id;
 }
 
 export async function checkHealth(): Promise<HealthResponse> {
@@ -68,6 +96,43 @@ export async function listDocuments(): Promise<DocumentsListResponse> {
     response,
     "Failed to load documents",
   );
+}
+
+/** Wait until async document ingest finishes (doc appears in GET /documents). */
+export async function waitForDocument(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Document> {
+  return pollUntil(
+    async () => {
+      try {
+        const list = await listDocuments();
+        return (list.Documents ?? []).find((doc) => doc.id === id) ?? null;
+      } catch {
+        // Transient error while ingest is in flight — keep polling until timeout.
+        return null;
+      }
+    },
+    {
+      signal,
+      timeoutMessage:
+        "Still processing. The document will appear in the list once ingest finishes — refresh in a moment.",
+    },
+  );
+}
+
+/**
+ * Upload a document and poll until it is searchable.
+ * Returns the finished document once it appears in the library.
+ */
+export async function uploadDocumentAndWait(
+  file: File,
+  signal?: AbortSignal,
+): Promise<{ upload: UploadResponse; document: Document }> {
+  const upload = await uploadDocument(file);
+  const id = uploadId(upload);
+  const document = await waitForDocument(id, signal);
+  return { upload, document };
 }
 
 export async function deleteDocument(
@@ -115,6 +180,48 @@ export async function getResumeAnalysis(
   );
 }
 
+/**
+ * Returns null while the resume is still processing, so the poll keeps waiting.
+ *
+ * The background pipeline means GET /resumeAnalysis/get/{id} can return an error
+ * (404, 4xx/5xx with "Failed to get resume analysis!", or a 200 with an empty
+ * analysis) until the record is persisted. All of those are "not ready yet" —
+ * never a hard failure — otherwise a still-processing upload looks failed even
+ * though it succeeds moments later.
+ */
+export async function getResumeAnalysisIfReady(
+  id: string,
+): Promise<ResumeAnalysisResponse | null> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/resumeAnalysis/get/${id}`);
+  } catch {
+    // Network blip mid-ingest — keep polling.
+    return null;
+  }
+
+  if (!response.ok) return null;
+
+  const data = await parseJson<ResumeAnalysisResponse>(response);
+  // A 200 with no populated analysis means the record isn't fully written yet.
+  if (!data?.Analysis || countAnalysisItems(extractAnalysisData(data.Analysis)) === 0) {
+    return null;
+  }
+  return data;
+}
+
+/** Wait until async resume ingest finishes (GET /resumeAnalysis/get/{id} succeeds). */
+export async function waitForResumeAnalysis(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ResumeAnalysisResponse> {
+  return pollUntil(() => getResumeAnalysisIfReady(id), {
+    signal,
+    timeoutMessage:
+      "Still processing. The resume will appear in the list once analysis finishes — refresh in a moment.",
+  });
+}
+
 export async function uploadResume(file: File): Promise<ResumeUploadResponse> {
   const formData = new FormData();
   formData.append("file", file);
@@ -125,6 +232,23 @@ export async function uploadResume(file: File): Promise<ResumeUploadResponse> {
   });
 
   return handleResponse<ResumeUploadResponse>(response, "Resume upload failed");
+}
+
+/**
+ * Upload a resume and poll until analysis is available.
+ */
+export async function uploadResumeAndWait(
+  file: File,
+  signal?: AbortSignal,
+): Promise<{
+  upload: ResumeUploadResponse;
+  analysis: ResumeAnalysisResponse;
+  id: string;
+}> {
+  const upload = await uploadResume(file);
+  const id = uploadId(upload);
+  const analysis = await waitForResumeAnalysis(id, signal);
+  return { upload, analysis, id };
 }
 
 export async function deleteResume(
@@ -201,7 +325,7 @@ export async function generateCoverLetter(
   // Prefer body payload when present — some proxies/error paths still include it.
   if (!response.ok && !(bodyStatus === 200 && hasCoverLetterField)) {
     throw new Error(
-      extractErrorMessage(data, "Failed to generate cover letter"),
+      extractErrorMessage(data, "Failed to generate cover letter", response.status),
     );
   }
 

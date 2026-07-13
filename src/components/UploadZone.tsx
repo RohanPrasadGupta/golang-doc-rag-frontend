@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type DragEvent } from "react";
 import { Upload } from "lucide-react";
+import { MAX_UPLOAD_BYTES } from "../types";
 
 interface UploadZoneProps {
   onUpload: (file: File) => Promise<void>;
@@ -9,6 +10,11 @@ interface UploadZoneProps {
   accept?: string;
   validateFile?: (file: File) => string | null;
   buttonLabel?: string;
+  /** Shown while `isUploading` is true. */
+  busyLabel?: string;
+  /** Shown after a successful upload+process cycle. */
+  successLabel?: string;
+  maxBytes?: number;
 }
 
 function formatFileSize(bytes: number): string {
@@ -31,6 +37,9 @@ export default function UploadZone({
   accept = ".pdf,application/pdf",
   validateFile = defaultIsPdf,
   buttonLabel = "Upload",
+  busyLabel = "Processing…",
+  successLabel = "Ready — processing complete.",
+  maxBytes = MAX_UPLOAD_BYTES,
 }: UploadZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -45,6 +54,13 @@ export default function UploadZone({
         setSelectedFile(null);
         return;
       }
+      if (file.size > maxBytes) {
+        setSelectedFile(null);
+        setValidationError(
+          `File is too large (${formatFileSize(file.size)}). Maximum is ${formatFileSize(maxBytes)}.`,
+        );
+        return;
+      }
       const error = validateFile(file);
       if (error) {
         setSelectedFile(null);
@@ -54,7 +70,7 @@ export default function UploadZone({
       setValidationError(null);
       setSelectedFile(file);
     },
-    [validateFile],
+    [maxBytes, validateFile],
   );
 
   const handleDrop = useCallback(
@@ -73,7 +89,7 @@ export default function UploadZone({
     setSuccessMessage(null);
     try {
       await onUpload(selectedFile);
-      setSuccessMessage("Uploaded successfully.");
+      setSuccessMessage(successLabel);
       setSelectedFile(null);
       if (inputRef.current) inputRef.current.value = "";
     } catch (error) {
@@ -123,6 +139,9 @@ export default function UploadZone({
           aria-hidden="true"
         />
         <p className="mt-2 text-sm text-ink-soft">{hint}</p>
+        <p className="mt-1 text-xs text-muted">
+          Max {formatFileSize(maxBytes)}
+        </p>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
@@ -157,7 +176,7 @@ export default function UploadZone({
         className="btn-primary w-full"
       >
         {isUploading && <span className="spinner-on-dark" aria-hidden="true" />}
-        {isUploading ? "Uploading…" : buttonLabel}
+        {isUploading ? busyLabel : buttonLabel}
       </button>
 
       {validationError && (
