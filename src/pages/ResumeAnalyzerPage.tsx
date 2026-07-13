@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   getResumeAnalysis,
   listResumeAnalyses,
-  uploadResume,
+  uploadResumeAndWait,
   deleteResume,
   scoreResumeAgainstJd,
   generateCoverLetter,
@@ -184,39 +184,24 @@ export default function ResumeAnalyzerPage() {
   const handleUpload = async (file: File) => {
     setIsUploading(true);
     try {
-      const response = await uploadResume(file);
-      const uploadedId = response.ID ?? response.id ?? null;
-      const uploadedName = response.File ?? response.filename ?? file.name;
-
-      let analysis = response.Analysis
-        ? extractAnalysisData(response.Analysis)
-        : null;
-
-      if (uploadedId && !analysis) {
-        try {
-          const detail = await getResumeAnalysis(uploadedId);
-          analysis = detail.Analysis;
-        } catch {
-          analysis = null;
-        }
-      }
+      // POST returns 202; poll GET /resumeAnalysis/get/{id} until analysis is ready.
+      const { upload, analysis: detail, id: uploadedId } =
+        await uploadResumeAndWait(file);
+      const uploadedName = upload.File ?? upload.filename ?? file.name;
+      const analysis = extractAnalysisData(detail.Analysis);
 
       const optimistic: NormalizedResume = {
-        key: uploadedId ?? `uploaded-${Date.now()}`,
+        key: uploadedId,
         id: uploadedId,
         s3_path:
-          response.s3_path ??
-          response.Path ??
-          (uploadedId ? `resume_analysis/${uploadedId}` : null),
+          upload.s3_path ??
+          upload.Path ??
+          `resume_analysis/${uploadedId}`,
         filename: uploadedName,
-        analysis: analysis ?? EMPTY_ANALYSIS,
+        analysis,
       };
 
-      // Newly uploaded resume becomes the default selection.
-      showResume(optimistic, analysis ?? EMPTY_ANALYSIS);
-      if (uploadedId && !analysis) {
-        await loadDetail(optimistic);
-      }
+      showResume(optimistic, analysis);
 
       const list = await fetchResumes();
       if (!list) {
@@ -228,26 +213,19 @@ export default function ResumeAnalyzerPage() {
       }
 
       const matched =
-        (uploadedId
-          ? list.find((item) => item.id === uploadedId || item.key === uploadedId)
-          : null) ??
+        list.find((item) => item.id === uploadedId || item.key === uploadedId) ??
         list.find(
           (item) =>
             item.filename.toLowerCase() === uploadedName.toLowerCase(),
         ) ??
-        list[0] ??
         optimistic;
 
-      // Prefer server list, but keep the uploaded item selected.
       const merged = list.some((item) => item.key === matched.key)
         ? list
         : [optimistic, ...list];
 
       setResumes(merged);
-      showResume(
-        { ...matched, filename: uploadedName },
-        analysis ?? matched.analysis,
-      );
+      showResume({ ...matched, filename: uploadedName }, analysis);
     } finally {
       setIsUploading(false);
     }

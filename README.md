@@ -95,7 +95,7 @@ LaTeX PDF compile (browser → external, CORS-enabled):
 
 | Feature | Description |
 | --- | --- |
-| PDF upload | Drag-and-drop or picker; PDF-only |
+| PDF upload | Drag-and-drop or picker; PDF-only; max 10 MB; async ingest (poll until ready) |
 | Document list | Filename, chunk count, created time |
 | Selection | Scope Q&A to one doc, or all |
 | Delete | Confirmation; `{ id, s3_path }` |
@@ -106,7 +106,7 @@ LaTeX PDF compile (browser → external, CORS-enabled):
 
 | Feature | Description |
 | --- | --- |
-| Resume upload | `.pdf`, `.doc`, `.docx` |
+| Resume upload | `.pdf`, `.doc`, `.docx`; max 10 MB; async ingest (poll until ready) |
 | Auto-select on upload | New resume becomes selected |
 | Single selection | One resume at a time |
 | Delete | Confirmation; `{ id, s3_path }` |
@@ -267,16 +267,18 @@ Content-Type: multipart/form-data
 file=<pdf>
 ```
 
+Accepted immediately (HTTP **202**). Ingest runs in the background. Max file size **10 MB**; upload rate limit **10 req/IP/minute**.
+
 ```json
 {
-  "Status": 200,
+  "Status": 202,
   "Message": "…",
   "ID": "uuid",
-  "File": "report.pdf",
-  "Size": 123456,
-  "Path": "documents/uuid"
+  "File": "report.pdf"
 }
 ```
+
+Poll `GET /documents` until the returned `ID` appears in `Documents` before treating the upload as ready for `/ask`.
 
 #### Delete document
 
@@ -371,16 +373,18 @@ Content-Type: multipart/form-data
 file=<pdf|doc|docx>
 ```
 
+Accepted immediately (HTTP **202**). Analysis runs in the background. Max file size **10 MB**; upload rate limit **10 req/IP/minute**.
+
 ```json
 {
-  "Status": 200,
+  "Status": 202,
   "Message": "…",
   "ID": "5205b6a0-eee0-4b8f-9f10-313437ba664d",
-  "File": "resume.pdf",
-  "Path": "resumes/…",
-  "Analysis": { "skills": ["…"], "job_titles": ["…"] }
+  "File": "resume.pdf"
 }
 ```
+
+Poll `GET /resumeAnalysis/get/{id}` until it succeeds before showing analysis or scoring.
 
 #### Delete resume
 

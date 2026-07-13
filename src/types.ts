@@ -16,13 +16,17 @@ export interface Document {
   created_at: string;
 }
 
+/** Async upload accepted (HTTP 202). Pipeline finishes in the background. */
 export interface UploadResponse {
   Status: number;
   Message: string;
   ID: string;
-  File: string;
-  Size: number;
-  Path: string;
+  id?: string;
+  File?: string;
+  filename?: string;
+  Size?: number;
+  /** May be absent until ingest completes — poll GET /documents for readiness. */
+  Path?: string;
 }
 
 export interface DocumentsListResponse {
@@ -98,6 +102,7 @@ export interface ResumeAnalysisResponse {
   Analysis: ResumeAnalysisData;
 }
 
+/** Async upload accepted (HTTP 202). Analysis is ready when GET /resumeAnalysis/get/{id} succeeds. */
 export interface ResumeUploadResponse {
   Status: number;
   Message: string;
@@ -107,8 +112,12 @@ export interface ResumeUploadResponse {
   filename?: string;
   Path?: string;
   s3_path?: string;
+  /** Rarely present on 202 — prefer polling get/{id}. */
   Analysis?: ResumeAnalysisData;
 }
+
+/** Max upload size enforced by the backend (and mirrored client-side). */
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 export interface ScoreJdRequest {
   id: string;

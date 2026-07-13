@@ -3,7 +3,7 @@ import {
   askQuestion,
   deleteDocument,
   listDocuments,
-  uploadDocument,
+  uploadDocumentAndWait,
 } from "../api";
 import AskPanel from "../components/AskPanel";
 import DocumentList from "../components/DocumentList";
@@ -58,8 +58,13 @@ export default function DocumentRagPage() {
   const handleUpload = async (file: File) => {
     setIsUploading(true);
     try {
-      await uploadDocument(file);
-      await fetchDocuments();
+      // POST returns 202; poll GET /documents until the id is searchable.
+      const { document } = await uploadDocumentAndWait(file);
+      const response = await listDocuments();
+      const docs = response.Documents ?? [];
+      setDocuments(docs);
+      setSelectedDocumentId(document.id);
+      setDocumentsError(null);
     } finally {
       setIsUploading(false);
     }
