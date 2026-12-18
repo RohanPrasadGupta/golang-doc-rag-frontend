@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import DocumentRagPage from "./pages/DocumentRagPage";
+import JobTrackerPage from "./pages/JobTrackerPage";
 import ResumeAnalyzerPage from "./pages/ResumeAnalyzerPage";
 
 export default function App() {
@@ -11,6 +12,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<DocumentRagPage />} />
           <Route path="/resume-analyzer" element={<ResumeAnalyzerPage />} />
+          <Route path="/tracker" element={<JobTrackerPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

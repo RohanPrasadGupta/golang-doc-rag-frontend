@@ -7,6 +7,8 @@ import type {
   AskRequest,
   AskResponse,
   CoverLetterResult,
+  CreateJobApplicationRequest,
+  CreateJobApplicationResponse,
   DeleteDocumentRequest,
   DeleteResumeRequest,
   Document,
@@ -15,6 +17,8 @@ import type {
   GenerateResumeRequest,
   GenerateTextResponse,
   HealthResponse,
+  JobApplicationsListResponse,
+  JobApplicationStatus,
   ResumeAnalysesListResponse,
   ResumeAnalysisResponse,
   ResumeUploadResponse,
@@ -98,6 +102,28 @@ export async function listDocuments(): Promise<DocumentsListResponse> {
   );
 }
 
+interface IngestStatusResponse {
+  Status: number;
+  ID?: string;
+  State?: "processing" | "ready" | "failed";
+  Error?: string;
+}
+
+async function checkIngestFailure(id: string): Promise<void> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/ingest/status/${id}`);
+    if (!response.ok) return;
+    const data = await parseJson<IngestStatusResponse>(response);
+    if (data.State === "failed") {
+      throw new Error(data.Error || "Background processing failed.");
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message !== "Failed to fetch") {
+      throw error;
+    }
+  }
+}
+
 /** Wait until async document ingest finishes (doc appears in GET /documents). */
 export async function waitForDocument(
   id: string,
@@ -105,6 +131,7 @@ export async function waitForDocument(
 ): Promise<Document> {
   return pollUntil(
     async () => {
+      await checkIngestFailure(id);
       try {
         const list = await listDocuments();
         return (list.Documents ?? []).find((doc) => doc.id === id) ?? null;
@@ -215,11 +242,17 @@ export async function waitForResumeAnalysis(
   id: string,
   signal?: AbortSignal,
 ): Promise<ResumeAnalysisResponse> {
-  return pollUntil(() => getResumeAnalysisIfReady(id), {
-    signal,
-    timeoutMessage:
-      "Still processing. The resume will appear in the list once analysis finishes — refresh in a moment.",
-  });
+  return pollUntil(
+    async () => {
+      await checkIngestFailure(id);
+      return getResumeAnalysisIfReady(id);
+    },
+    {
+      signal,
+      timeoutMessage:
+        "Still processing. The resume will appear in the list once analysis finishes — refresh in a moment.",
+    },
+  );
 }
 
 export async function uploadResume(file: File): Promise<ResumeUploadResponse> {
@@ -349,4 +382,45 @@ export async function generateUpdatedResume(
     "Failed to generate resume",
   );
   return extractGeneratedText(data);
+}
+
+export async function listJobApplications(): Promise<JobApplicationsListResponse> {
+  const response = await fetch(`${API_BASE_URL}/applications`);
+  return handleResponse<JobApplicationsListResponse>(
+    response,
+    "Failed to load job applications",
+  );
+}
+
+export async function createJobApplication(
+  payload: CreateJobApplicationRequest,
+): Promise<CreateJobApplicationResponse> {
+  const response = await fetch(`${API_BASE_URL}/applications`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<CreateJobApplicationResponse>(
+    response,
+    "Failed to save job application",
+  );
+}
+
+export async function updateJobApplicationStatus(
+  id: string,
+  status: JobApplicationStatus,
+): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/applications/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  await handleResponse(response, "Failed to update application status");
+}
+
+export async function deleteJobApplication(id: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/applications/${id}`, {
+    method: "DELETE",
+  });
+  await handleResponse(response, "Failed to delete job application");
 }

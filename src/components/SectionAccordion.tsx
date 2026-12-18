@@ -8,12 +8,14 @@ interface SectionAccordionProps {
   title: string;
   subtitle?: string;
   defaultExpanded?: boolean;
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
   children: ReactNode;
 }
 
 const accordionSx = {
   border: "1px solid var(--color-border)",
-  borderRadius: "8px !important",
+  borderRadius: "12px !important",
   boxShadow: "none",
   backgroundColor: "var(--color-surface-raised)",
   "&:before": { display: "none" },
@@ -38,10 +40,20 @@ export default function SectionAccordion({
   title,
   subtitle,
   defaultExpanded = false,
+  expanded,
+  onExpandedChange,
   children,
 }: SectionAccordionProps) {
+  const controlledProps =
+    expanded !== undefined
+      ? {
+          expanded,
+          onChange: (_: unknown, next: boolean) => onExpandedChange?.(next),
+        }
+      : { defaultExpanded };
+
   return (
-    <Accordion defaultExpanded={defaultExpanded} disableGutters sx={accordionSx}>
+    <Accordion {...controlledProps} disableGutters sx={accordionSx}>
       <AccordionSummary
         expandIcon={<ExpandMoreIcon sx={{ color: "var(--color-muted)" }} />}
         sx={summarySx}

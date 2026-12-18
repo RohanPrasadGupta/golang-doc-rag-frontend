@@ -3,31 +3,31 @@
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #0f172a;
-  --color-ink-soft: #334155;
-  --color-muted: #64748b;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  --color-ink: #09090b;
+  --color-ink-soft: #3f3f46;
+  --color-muted: #71717a;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d4d4d8;
 
-  --color-surface: #f1f5f9;
+  --color-surface: #f8fafc;
   --color-surface-raised: #ffffff;
-  --color-surface-sunken: #e8eef5;
-  --color-surface-tint: #f8fafc;
+  --color-surface-sunken: #f1f5f9;
+  --color-surface-tint: #fafafa;
 
-  --color-primary: #1e3a5f;
-  --color-primary-hover: #152a45;
-  --color-primary-muted: #e8eef5;
-  --color-primary-foreground: #f8fafc;
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-muted: #eef2ff;
+  --color-primary-foreground: #ffffff;
 
-  --color-accent: #3b6ea5;
-  --color-accent-muted: #eaf1f8;
+  --color-accent: #6366f1;
+  --color-accent-muted: #eef2ff;
 
-  --color-success: #166534;
-  --color-success-muted: #dcfce7;
-  --color-danger: #b91c1c;
-  --color-danger-muted: #fee2e2;
-  --color-warning: #a16207;
-  --color-warning-muted: #fef3c7;
+  --color-success: #059669;
+  --color-success-muted: #ecfdf5;
+  --color-danger: #e11d48;
+  --color-danger-muted: #fff1f2;
+  --color-warning: #d97706;
+  --color-warning-muted: #fffbeb;
 }
 
 @layer base {
@@ -58,7 +58,7 @@
 
 @layer components {
   .panel {
-    @apply relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface-raised;
+    @apply relative flex flex-col overflow-hidden rounded-xl border border-border bg-surface-raised shadow-xs;
   }
 
   .panel-body {
@@ -66,38 +66,38 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover;
     @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
     @apply disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface-raised px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-surface-tint;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface-raised px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-border-strong hover:bg-surface-tint;
     @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
     @apply disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-danger px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-red-800;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-danger px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-700;
     @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2;
     @apply disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-transparent px-2.5 py-2 text-sm font-medium text-muted transition-colors hover:border-border hover:bg-surface-tint hover:text-danger;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-transparent px-2.5 py-2 text-sm font-medium text-muted transition-colors hover:border-border hover:bg-surface-tint hover:text-danger;
     @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
     @apply disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input-field {
-    @apply w-full rounded-md border border-border bg-surface-raised px-3 py-2 text-sm text-ink;
+    @apply w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-ink;
     @apply placeholder:text-muted/80 transition-colors;
     @apply focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15;
     @apply disabled:opacity-60;
   }
 
   .chip {
-    @apply inline-flex max-w-full items-center rounded-md border border-border bg-surface-tint px-2 py-0.5 text-xs leading-snug break-words text-ink-soft;
+    @apply inline-flex max-w-full items-center rounded-md border border-border bg-surface-tint px-2.5 py-0.5 text-xs font-medium leading-snug break-words text-ink-soft;
   }
 
   .empty-state {

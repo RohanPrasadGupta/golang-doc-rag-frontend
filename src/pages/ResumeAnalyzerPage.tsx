@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  createJobApplication,
   getResumeAnalysis,
   listResumeAnalyses,
   uploadResumeAndWait,
   deleteResume,
   scoreResumeAgainstJd,
   generateCoverLetter,
-  generateUpdatedResume,
 } from "../api";
 import UploadZone from "../components/UploadZone";
 import WorkspaceShell from "../components/WorkspaceShell";
 import JdScorePanel from "../components/resume/JdScorePanel";
-import type { ResumeUpdateInput } from "../components/resume/PostScoreActions";
 import ResumeAnalysisView from "../components/resume/ResumeAnalysisView";
 import ResumeList from "../components/resume/ResumeList";
 import {
@@ -41,15 +40,8 @@ const UUID_RE =
 
 function isResumeFile(file: File): string | null {
   const name = file.name.toLowerCase();
-  const ok =
-    file.type === "application/pdf" ||
-    file.type ===
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-    file.type === "application/msword" ||
-    name.endsWith(".pdf") ||
-    name.endsWith(".doc") ||
-    name.endsWith(".docx");
-  return ok ? null : "Only PDF or Word resumes are supported.";
+  const ok = file.type === "application/pdf" || name.endsWith(".pdf");
+  return ok ? null : "Only PDF resumes are supported.";
 }
 
 export default function ResumeAnalyzerPage() {
@@ -63,6 +55,7 @@ export default function ResumeAnalyzerPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
+  const [cvExpanded, setCvExpanded] = useState(true);
 
   const showResume = useCallback(
     (resume: NormalizedResume, analysis?: ResumeAnalysisData) => {
@@ -70,6 +63,7 @@ export default function ResumeAnalyzerPage() {
       setSelectedFilename(resume.filename);
       setSelectedAnalysis(analysis ?? resume.analysis);
       setDetailError(null);
+      setCvExpanded(true);
     },
     [],
   );
@@ -269,23 +263,17 @@ export default function ResumeAnalyzerPage() {
     });
   };
 
-  const handleGenerateResume = async (
-    updates: ResumeUpdateInput,
-    jobDescription: string,
-  ): Promise<string> => {
-    const resumeId = selectedResume?.id;
-    if (!resumeId) {
-      throw new Error("Selected resume is missing an id.");
-    }
-
-    return generateUpdatedResume({
-      id: resumeId,
-      job_description: jobDescription,
-      userUpdates: {
-        selected_missing_skills: updates.selectedMissingSkills,
-        additional_skills: updates.additionalSkills,
-        additional_information: updates.additionalInformation,
-      },
+  const handleMarkApplied = async (bundle: ScoreJdBundle): Promise<void> => {
+    const resumeId = selectedResume?.id ?? "";
+    await createJobApplication({
+      resume_id: resumeId,
+      resume_filename: selectedFilename,
+      job_title: bundle.report?.job_title || "Untitled Role",
+      company_name: bundle.report?.company_name || "",
+      location: bundle.report?.location || "",
+      work_mode: bundle.report?.work_mode || "",
+      match_score: bundle.scoring.overall_score,
+      missing_skills: bundle.scoring.missing_skills,
     });
   };
 
@@ -299,8 +287,8 @@ export default function ResumeAnalyzerPage() {
             onUpload={handleUpload}
             isUploading={isUploading}
             title="Upload resume"
-            hint="Drag and drop a resume here"
-            accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            hint="Drop a PDF resume here, or browse"
+            accept=".pdf,application/pdf"
             validateFile={isResumeFile}
             buttonLabel="Analyze resume"
           />
@@ -349,13 +337,16 @@ export default function ResumeAnalyzerPage() {
                   resumeFilename={selectedFilename}
                   disabled={isLoadingDetail}
                   onScore={handleScoreResume}
+                  onScored={() => setCvExpanded(false)}
                   onGenerateCoverLetter={handleGenerateCoverLetter}
-                  onGenerateResume={handleGenerateResume}
+                  onMarkApplied={handleMarkApplied}
                 />
                 <ResumeAnalysisView
                   filename={selectedFilename}
                   analysis={selectedAnalysis}
                   isLoading={isLoadingDetail}
+                  expanded={cvExpanded}
+                  onExpandedChange={setCvExpanded}
                 />
               </div>
             )

@@ -1,15 +1,14 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AlertTriangle,
+  BookmarkCheck,
+  Briefcase,
   Check,
   Copy,
-  FilePenLine,
   FileText,
-  Plus,
-  X,
 } from "lucide-react";
 import { warningHasContent } from "../../lib/coverLetter";
-import LatexResumeOutput from "./LatexResumeOutput";
 import type {
   CoverLetterResult,
   CoverLetterWarning,
@@ -17,72 +16,25 @@ import type {
   ScoreJdBundle,
 } from "../../types";
 
-export interface ResumeUpdateInput {
-  selectedMissingSkills: string[];
-  additionalSkills: string[];
-  additionalInformation: string;
-}
-
 export interface PostScoreActionsProps {
   scoreBundle: ScoreJdBundle;
   jobDescription: string;
-  onGenerateCoverLetter: (
-    jobDescription: string,
-  ) => Promise<CoverLetterResult>;
-  onGenerateResume: (
-    updates: ResumeUpdateInput,
-    jobDescription: string,
-  ) => Promise<string>;
+  onGenerateCoverLetter: (jobDescription: string) => Promise<CoverLetterResult>;
+  onMarkApplied: (scoreBundle: ScoreJdBundle) => Promise<void>;
 }
 
 export default function PostScoreActions({
   scoreBundle,
   jobDescription,
   onGenerateCoverLetter,
-  onGenerateResume,
+  onMarkApplied,
 }: PostScoreActionsProps) {
-  const [showUpdatePanel, setShowUpdatePanel] = useState(false);
-  const [selectedMissingSkills, setSelectedMissingSkills] = useState<string[]>(
-    [],
-  );
-  const [customSkill, setCustomSkill] = useState("");
-  const [additionalSkills, setAdditionalSkills] = useState<string[]>([]);
-  const [additionalInformation, setAdditionalInformation] = useState("");
-
   const [isGeneratingCoverLetter, setIsGeneratingCoverLetter] = useState(false);
-  const [isGeneratingResume, setIsGeneratingResume] = useState(false);
   const [coverLetterResult, setCoverLetterResult] =
     useState<CoverLetterResult | null>(null);
-  const [generatedResume, setGeneratedResume] = useState<string | null>(null);
+  const [isSavingApplied, setIsSavingApplied] = useState(false);
+  const [isApplied, setIsApplied] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-
-  const missingSkills = useMemo(
-    () => uniqueSkills(scoreBundle.scoring.missing_skills),
-    [scoreBundle.scoring.missing_skills],
-  );
-
-  const toggleMissingSkill = (skill: string) => {
-    setSelectedMissingSkills((prev) =>
-      prev.includes(skill)
-        ? prev.filter((item) => item !== skill)
-        : [...prev, skill],
-    );
-  };
-
-  const addCustomSkill = () => {
-    const next = customSkill.trim();
-    if (!next) return;
-    setAdditionalSkills((prev) =>
-      prev.some((item) => item.toLowerCase() === next.toLowerCase())
-        ? prev
-        : [...prev, next],
-    );
-    setCustomSkill("");
-  };
-
-  const removeAdditionalSkill = (skill: string) => {
-    setAdditionalSkills((prev) => prev.filter((item) => item !== skill));
-  };
 
   const handleGenerateCoverLetter = async () => {
     setActionError(null);
@@ -101,33 +53,22 @@ export default function PostScoreActions({
     }
   };
 
-  const handleGenerateResume = async () => {
+  const handleMarkApplied = async () => {
     setActionError(null);
-    setIsGeneratingResume(true);
+    setIsSavingApplied(true);
     try {
-      const text = await onGenerateResume(
-        {
-          selectedMissingSkills,
-          additionalSkills,
-          additionalInformation: additionalInformation.trim(),
-        },
-        jobDescription,
-      );
-      setGeneratedResume(text);
-      setShowUpdatePanel(false);
+      await onMarkApplied(scoreBundle);
+      setIsApplied(true);
     } catch (error) {
       setActionError(
-        error instanceof Error ? error.message : "Failed to generate resume.",
+        error instanceof Error
+          ? error.message
+          : "Failed to save job to tracker.",
       );
     } finally {
-      setIsGeneratingResume(false);
+      setIsSavingApplied(false);
     }
   };
-
-  const hasUpdateContent =
-    selectedMissingSkills.length > 0 ||
-    additionalSkills.length > 0 ||
-    additionalInformation.trim().length > 0;
 
   const warning =
     coverLetterResult && warningHasContent(coverLetterResult.warning)
@@ -139,60 +80,63 @@ export default function PostScoreActions({
       aria-labelledby="post-score-actions-heading"
       className="mt-4 space-y-3 border-t border-border pt-4"
     >
-      <div>
-        <h4
-          id="post-score-actions-heading"
-          className="text-sm font-semibold text-ink"
-        >
-          Next steps
-        </h4>
-        <p className="mt-1 text-xs text-muted">
-          Use your score report to generate a tailored cover letter or update
-          the resume for this JD.
-        </p>
-      </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h4
+            id="post-score-actions-heading"
+            className="text-sm font-semibold text-ink"
+          >
+            Actions
+          </h4>
+          <p className="mt-0.5 text-xs text-muted">
+            Generate a cover letter on demand or log this role in your
+            application tracker.
+          </p>
+        </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <button
-          type="button"
-          onClick={() => void handleGenerateCoverLetter()}
-          disabled={
-            Boolean(coverLetterResult) ||
-            isGeneratingCoverLetter ||
-            isGeneratingResume
-          }
-          className="btn-secondary"
-        >
-          {isGeneratingCoverLetter ? (
-            <span className="spinner" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleGenerateCoverLetter()}
+            disabled={Boolean(coverLetterResult) || isGeneratingCoverLetter}
+            className="btn-secondary"
+          >
+            {isGeneratingCoverLetter ? (
+              <span className="spinner" aria-hidden="true" />
+            ) : (
+              <FileText className="h-4 w-4" aria-hidden="true" />
+            )}
+            {isGeneratingCoverLetter
+              ? "Generating…"
+              : coverLetterResult
+                ? "Cover letter ready"
+                : "Generate Cover Letter"}
+          </button>
+
+          {isApplied ? (
+            <Link
+              to="/tracker"
+              className="inline-flex items-center gap-2 rounded-lg border border-success/30 bg-success-muted px-3.5 py-2 text-sm font-medium text-success transition-colors hover:bg-emerald-100"
+            >
+              <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
+              Added to Tracker
+            </Link>
           ) : (
-            <FileText className="h-4 w-4" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => void handleMarkApplied()}
+              disabled={isSavingApplied}
+              className="btn-primary"
+            >
+              {isSavingApplied ? (
+                <span className="spinner-on-dark" aria-hidden="true" />
+              ) : (
+                <Briefcase className="h-4 w-4" aria-hidden="true" />
+              )}
+              {isSavingApplied ? "Saving…" : "Mark as Applied"}
+            </button>
           )}
-          {isGeneratingCoverLetter
-            ? "Generating cover letter…"
-            : coverLetterResult
-              ? "Cover letter generated"
-              : "Generate a cover letter"}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowUpdatePanel((open) => !open)}
-          disabled={
-            Boolean(generatedResume) ||
-            isGeneratingCoverLetter ||
-            isGeneratingResume
-          }
-          className="btn-secondary"
-          aria-expanded={showUpdatePanel}
-        >
-          <FilePenLine className="h-4 w-4" aria-hidden="true" />
-          {generatedResume
-            ? "Resume generated"
-            : showUpdatePanel
-              ? "Hide update resume"
-              : "Update Resume"}
-        </button>
+        </div>
       </div>
 
       {actionError && (
@@ -201,173 +145,13 @@ export default function PostScoreActions({
         </p>
       )}
 
-      {showUpdatePanel && !generatedResume && (
-        <UpdateResumePanel
-          missingSkills={missingSkills}
-          selectedMissingSkills={selectedMissingSkills}
-          onToggleMissingSkill={toggleMissingSkill}
-          customSkill={customSkill}
-          onCustomSkillChange={setCustomSkill}
-          onAddCustomSkill={addCustomSkill}
-          additionalSkills={additionalSkills}
-          onRemoveAdditionalSkill={removeAdditionalSkill}
-          additionalInformation={additionalInformation}
-          onAdditionalInformationChange={setAdditionalInformation}
-          canGenerate={hasUpdateContent}
-          isGenerating={isGeneratingResume}
-          onGenerate={() => void handleGenerateResume()}
-        />
-      )}
-
       {coverLetterResult && (
-        <div className="space-y-3">
-          <CoverLetterOutput
-            letter={coverLetterResult.cover_letter}
-            warning={warning}
-          />
-        </div>
-      )}
-
-      {generatedResume && <LatexResumeOutput latex={generatedResume} />}
-    </section>
-  );
-}
-
-function UpdateResumePanel({
-  missingSkills,
-  selectedMissingSkills,
-  onToggleMissingSkill,
-  customSkill,
-  onCustomSkillChange,
-  onAddCustomSkill,
-  additionalSkills,
-  onRemoveAdditionalSkill,
-  additionalInformation,
-  onAdditionalInformationChange,
-  canGenerate,
-  isGenerating,
-  onGenerate,
-}: {
-  missingSkills: string[];
-  selectedMissingSkills: string[];
-  onToggleMissingSkill: (skill: string) => void;
-  customSkill: string;
-  onCustomSkillChange: (value: string) => void;
-  onAddCustomSkill: () => void;
-  additionalSkills: string[];
-  onRemoveAdditionalSkill: (skill: string) => void;
-  additionalInformation: string;
-  onAdditionalInformationChange: (value: string) => void;
-  canGenerate: boolean;
-  isGenerating: boolean;
-  onGenerate: () => void;
-}) {
-  return (
-    <div className="space-y-4 rounded-md border border-border bg-surface-raised p-3 sm:p-4">
-      <div>
-        <p className="text-sm font-semibold text-ink">Update Resume</p>
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-sm font-medium text-ink">Missing skills to add</p>
-        {missingSkills.length === 0 ? (
-          <p className="text-sm text-muted">No missing skills from the score.</p>
-        ) : (
-          <ul className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto overscroll-contain">
-            {missingSkills.map((skill) => {
-              const selected = selectedMissingSkills.includes(skill);
-              return (
-                <li key={skill}>
-                  <button
-                    type="button"
-                    onClick={() => onToggleMissingSkill(skill)}
-                    aria-pressed={selected}
-                    className={[
-                      "rounded-md border px-2.5 py-1 text-left text-xs transition-colors",
-                      selected
-                        ? "border-primary/40 bg-primary-muted text-primary"
-                        : "border-border bg-surface-tint text-ink-soft hover:border-border-strong",
-                    ].join(" ")}
-                  >
-                    {skill}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-sm font-medium text-ink">Add more skills</p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            type="text"
-            value={customSkill}
-            onChange={(event) => onCustomSkillChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                onAddCustomSkill();
-              }
-            }}
-            placeholder="e.g. TypeScript, System design"
-            className="input-field"
-          />
-          <button
-            type="button"
-            onClick={onAddCustomSkill}
-            className="btn-secondary shrink-0"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add skill
-          </button>
-        </div>
-        {additionalSkills.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5">
-            {additionalSkills.map((skill) => (
-              <li key={skill}>
-                <span className="chip inline-flex items-center gap-1">
-                  {skill}
-                  <button
-                    type="button"
-                    onClick={() => onRemoveAdditionalSkill(skill)}
-                    aria-label={`Remove ${skill}`}
-                    className="rounded p-0.5 text-muted hover:text-danger"
-                  >
-                    <X className="h-3 w-3" aria-hidden="true" />
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <label htmlFor="resume-extra-info" className="text-sm font-medium text-ink">
-          More information
-        </label>
-        <textarea
-          id="resume-extra-info"
-          value={additionalInformation}
-          onChange={(event) => onAdditionalInformationChange(event.target.value)}
-          rows={4}
-          placeholder="Add achievements, projects, experience details, or wording you want included…"
-          className="input-field min-h-24 resize-y"
+        <CoverLetterOutput
+          letter={coverLetterResult.cover_letter}
+          warning={warning}
         />
-      </div>
-
-      <button
-        type="button"
-        onClick={onGenerate}
-        disabled={!canGenerate || isGenerating}
-        className="btn-primary w-full sm:w-auto"
-      >
-        {isGenerating && <span className="spinner-on-dark" aria-hidden="true" />}
-        {isGenerating ? "Generating resume…" : "Generate Resume"}
-      </button>
-    </div>
+      )}
+    </section>
   );
 }
 
@@ -392,11 +176,11 @@ function CoverLetterOutput({
 
   return (
     <div className="space-y-3">
-      <article className="rounded-md border border-border bg-surface-raised p-3 sm:p-4">
+      <article className="rounded-xl border border-border bg-surface-raised p-3 sm:p-4">
         <div className="flex items-center justify-between gap-2">
           <h5 className="text-sm font-semibold text-ink">Cover letter</h5>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-success">Generated</span>
+            <span className="text-xs font-medium text-success">Generated</span>
             <button
               type="button"
               onClick={() => void handleCopy()}
@@ -419,8 +203,8 @@ function CoverLetterOutput({
           id="generated-cover-letter"
           readOnly
           value={letter}
-          rows={16}
-          className="input-field mt-2 min-h-64 resize-y font-sans text-sm leading-relaxed"
+          rows={14}
+          className="input-field mt-2 min-h-56 resize-y font-sans text-sm leading-relaxed"
         />
       </article>
       {warning && <CoverLetterWarningCard warning={warning} />}
@@ -434,7 +218,7 @@ function CoverLetterWarningCard({ warning }: { warning: CoverLetterWarning }) {
   return (
     <aside
       role="status"
-      className={`rounded-md border p-3 sm:p-4 ${riskStyles.container}`}
+      className={`rounded-xl border p-3 sm:p-4 ${riskStyles.container}`}
     >
       <div className="flex items-start gap-2">
         <AlertTriangle
@@ -516,16 +300,4 @@ function riskTone(risk: EligibilityRisk): {
     title: "text-ink",
     badge: "bg-surface-sunken text-ink-soft",
   };
-}
-
-function uniqueSkills(skills: string[]): string[] {
-  const seen = new Set<string>();
-  const result: string[] = [];
-  for (const skill of skills) {
-    const key = skill.trim().toLowerCase();
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    result.push(skill.trim());
-  }
-  return result;
 }

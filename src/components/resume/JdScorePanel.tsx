@@ -13,8 +13,9 @@ interface JdScorePanelProps {
   resumeFilename: string;
   disabled?: boolean;
   onScore: (jobDescription: string) => Promise<ScoreJdBundle>;
+  onScored?: () => void;
   onGenerateCoverLetter: PostScoreActionsProps["onGenerateCoverLetter"];
-  onGenerateResume: PostScoreActionsProps["onGenerateResume"];
+  onMarkApplied: PostScoreActionsProps["onMarkApplied"];
 }
 
 export default function JdScorePanel({
@@ -22,8 +23,9 @@ export default function JdScorePanel({
   resumeFilename,
   disabled = false,
   onScore,
+  onScored,
   onGenerateCoverLetter,
-  onGenerateResume,
+  onMarkApplied,
 }: JdScorePanelProps) {
   const [jobDescription, setJobDescription] = useState("");
   const [result, setResult] = useState<ScoreJdBundle | null>(null);
@@ -51,8 +53,9 @@ export default function JdScorePanel({
     try {
       const nextResult = await onScore(trimmedJd);
       setResult(nextResult);
-      // New score session unlocks one cover-letter generation.
+      // New score session unlocks one cover-letter generation & collapses CV details.
       setScoreSessionId((id) => id + 1);
+      onScored?.();
     } catch (err) {
       setResult(null);
       setError(
@@ -137,7 +140,7 @@ export default function JdScorePanel({
               scoreBundle={result}
               jobDescription={trimmedJd}
               onGenerateCoverLetter={onGenerateCoverLetter}
-              onGenerateResume={onGenerateResume}
+              onMarkApplied={onMarkApplied}
             />
           )}
         </>

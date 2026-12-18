@@ -232,3 +232,46 @@ export interface ScoreJdResponse {
   ID?: string;
   JD?: string;
 }
+
+export type JobApplicationStatus =
+  | "applied"
+  | "interviewing"
+  | "offer"
+  | "rejected";
+
+export interface JobApplication {
+  id: string;
+  resume_id: string;
+  resume_filename: string;
+  job_title: string;
+  company_name: string;
+  location: string;
+  work_mode: string;
+  match_score: number;
+  missing_skills: string[];
+  status: JobApplicationStatus;
+  applied_at: string;
+}
+
+export interface CreateJobApplicationRequest {
+  resume_id: string;
+  resume_filename: string;
+  job_title: string;
+  company_name: string;
+  location: string;
+  work_mode: string;
+  match_score: number;
+  missing_skills: string[];
+}
+
+export interface JobApplicationsListResponse {
+  Status: number;
+  Message: string;
+  Applications: JobApplication[] | null;
+}
+
+export interface CreateJobApplicationResponse {
+  Status: number;
+  Message: string;
+  Application: JobApplication;
+}

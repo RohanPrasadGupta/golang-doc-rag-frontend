@@ -146,10 +146,13 @@ function JdReportSection({ report }: { report: JdReport }) {
 }
 
 function ScoringSection({ scoring }: { scoring: JdScoringResult }) {
+  const hasAdditions =
+    scoring.missing_skills.length > 0 || scoring.gaps.length > 0;
+
   return (
     <div className="space-y-3">
       {scoring.summary && (
-        <div className="rounded-md border border-border bg-surface-tint p-3">
+        <div className="rounded-lg border border-border bg-surface-tint p-3">
           <p className="section-label mb-1.5">Match summary</p>
           <p className="text-sm leading-relaxed text-ink-soft">
             {scoring.summary}
@@ -157,7 +160,40 @@ function ScoringSection({ scoring }: { scoring: JdScoringResult }) {
         </div>
       )}
 
+      {hasAdditions && (
+        <div className="rounded-lg border border-warning/30 bg-warning-muted/60 p-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-warning">
+            What to add to your CV for this role
+          </p>
+          {scoring.missing_skills.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {scoring.missing_skills.map((skill) => (
+                <span
+                  key={skill}
+                  className="inline-flex items-center rounded-md border border-danger/25 bg-surface-raised px-2.5 py-0.5 text-xs font-medium text-danger"
+                >
+                  + {skill}
+                </span>
+              ))}
+            </div>
+          )}
+          {scoring.gaps.length > 0 && (
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-soft">
+              {scoring.gaps.map((gap) => (
+                <li key={gap}>{gap}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
       <div className="grid items-start gap-3 md:grid-cols-2">
+        <ResultList
+          title="Missing skills to add"
+          items={scoring.missing_skills}
+          icon={CircleSlash}
+          tone="danger"
+        />
         <ResultList
           title="Matched skills"
           items={scoring.matched_skills}
@@ -165,22 +201,16 @@ function ScoringSection({ scoring }: { scoring: JdScoringResult }) {
           tone="success"
         />
         <ResultList
-          title="Missing skills"
-          items={scoring.missing_skills}
-          icon={CircleSlash}
-          tone="danger"
+          title="Gaps to address"
+          items={scoring.gaps}
+          icon={AlertTriangle}
+          tone="warning"
         />
         <ResultList
           title="Matched requirements"
           items={scoring.matched_requirements}
           icon={ListChecks}
           tone="accent"
-        />
-        <ResultList
-          title="Gaps"
-          items={scoring.gaps}
-          icon={AlertTriangle}
-          tone="warning"
         />
       </div>
     </div>

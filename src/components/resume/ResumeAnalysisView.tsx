@@ -20,6 +20,8 @@ interface ResumeAnalysisViewProps {
   filename: string;
   analysis: ResumeAnalysisData;
   isLoading?: boolean;
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
 }
 
 const sections = [
@@ -95,6 +97,8 @@ export default function ResumeAnalysisView({
   filename,
   analysis,
   isLoading = false,
+  expanded,
+  onExpandedChange,
 }: ResumeAnalysisViewProps) {
   const totalSignals = countAnalysisItems(analysis);
 
@@ -113,9 +117,11 @@ export default function ResumeAnalysisView({
 
   return (
     <SectionAccordion
-      title="Resume Information"
-      subtitle={`${filename} · ${totalSignals} extracted signals`}
+      title="CV Skills & Profile"
+      subtitle={`${filename} · ${analysis.skills.length} skills · ${totalSignals} extracted signals`}
       defaultExpanded
+      expanded={expanded}
+      onExpandedChange={onExpandedChange}
     >
       <div className="space-y-4">
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -125,10 +131,10 @@ export default function ResumeAnalysisView({
             label="Achievements"
             value={analysis.quantified_achievements.length}
           />
-          <Stat label="Total" value={totalSignals} />
+          <Stat label="Total Signals" value={totalSignals} />
         </dl>
 
-        <div className="space-y-2">
+        <div className="grid items-start gap-2.5 md:grid-cols-2">
           {sections.map((section) => (
             <KeywordSection
               key={section.key}

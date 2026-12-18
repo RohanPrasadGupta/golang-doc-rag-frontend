@@ -1,9 +1,10 @@
 import { NavLink } from "react-router-dom";
-import { FileSearch, FileText } from "lucide-react";
+import { Briefcase, FileSearch, FileText } from "lucide-react";
 
 const tabs = [
   { to: "/", label: "Documents", icon: FileText },
   { to: "/resume-analyzer", label: "Resumes", icon: FileSearch },
+  { to: "/tracker", label: "Tracker", icon: Briefcase },
 ] as const;
 
 export default function Navbar() {
