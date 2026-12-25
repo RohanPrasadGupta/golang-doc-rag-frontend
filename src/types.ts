@@ -3,9 +3,32 @@ export interface ApiError {
   Message: string;
 }
 
+export interface TokenUsage {
+  Sent?: number;
+  Received?: number;
+}
+
 export interface HealthResponse {
   Status: number;
   Message: string;
+  Database?: string;
+  DatabaseReady?: boolean;
+  LocalStorage?: boolean;
+  ApiStorage?: boolean;
+  ApiVectors?: boolean;
+}
+
+export interface LocalStorageStats {
+  Status: number;
+  Message: string;
+  Available?: boolean;
+  FileBytes?: number;
+  FileCount?: number;
+  VectorBytes?: number;
+  VectorCount?: number;
+  Documents?: number;
+  Resumes?: number;
+  TotalBytes?: number;
 }
 
 export interface Document {
@@ -49,6 +72,7 @@ export interface AskResponse {
   Status: number;
   Question: string;
   Answer: string;
+  Usage?: TokenUsage;
 }
 
 export interface ConversationEntry {
@@ -274,4 +298,65 @@ export interface CreateJobApplicationResponse {
   Status: number;
   Message: string;
   Application: JobApplication;
+}
+
+export type WriterDocumentType =
+  | "application"
+  | "motivation"
+  | "cover"
+  | "rephrase"
+  | "studyplan"
+  | "custom";
+
+export interface WriterWordSwap {
+  original: string;
+  options: string[];
+}
+
+export interface WriterLineSuggestion {
+  original: string;
+  paraphrases?: string[] | null;
+  adjectives?: WriterWordSwap[] | null;
+  verbs?: WriterWordSwap[] | null;
+}
+
+export interface LlmConnectionPayload {
+  mode: "online" | "local";
+  provider: "openai" | "anthropic";
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+}
+
+export interface LlmTestResponse {
+  Status: number;
+  Message: string;
+  Reply?: string;
+  Usage?: TokenUsage;
+}
+
+export interface LlmModelsResponse {
+  Status: number;
+  Message: string;
+  Models?: string[] | null;
+}
+
+export interface WriterGenerateRequest extends LlmConnectionPayload {
+  documentType: WriterDocumentType;
+  sourceText: string;
+  wordCount: number;
+  instructions: string;
+  role?: string;
+  company?: string;
+  recipient?: string;
+  tone?: string;
+}
+
+export interface WriterGenerateResponse {
+  Status: number;
+  Message: string;
+  Text?: string;
+  WordCount?: number;
+  Suggestions?: WriterLineSuggestion[] | null;
+  Usage?: TokenUsage;
 }

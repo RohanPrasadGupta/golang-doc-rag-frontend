@@ -47,9 +47,9 @@ export default function ResumeList({
       className="flex min-h-0 flex-1 flex-col"
     >
       <h2 id="resumes-heading" className="text-sm font-semibold text-ink">
-        Resumes
+        Saved resumes
       </h2>
-      <p className="mt-1 text-xs text-muted">Select one to view analysis.</p>
+      <p className="mt-1 text-xs text-muted">Choose one to review.</p>
 
       {isLoading && (
         <div className="mt-3 flex items-center gap-2 text-sm text-muted">
@@ -67,8 +67,8 @@ export default function ResumeList({
       {!isLoading && !error && (
         <div className="mt-3 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain">
           {resumes.length === 0 ? (
-            <div className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm text-muted">
-              No resumes yet.
+            <div className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted">
+              No resumes yet. Add one to get started.
             </div>
           ) : (
             resumes.map((resume) => {
@@ -122,7 +122,7 @@ export default function ResumeList({
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-resume-dialog-title"
-            className="w-full max-w-sm rounded-lg border border-border bg-surface-raised p-5"
+            className="w-full max-w-sm rounded-2xl border border-border bg-surface-raised p-5"
             onClick={(event) => event.stopPropagation()}
           >
             <h3
@@ -135,7 +135,7 @@ export default function ResumeList({
               <span className="font-medium text-ink">
                 {resumeToDelete.filename}
               </span>{" "}
-              and its analysis will be permanently removed.
+              and its review will be permanently removed.
             </p>
             {deleteError && (
               <p role="alert" className="mt-3 text-sm text-danger">

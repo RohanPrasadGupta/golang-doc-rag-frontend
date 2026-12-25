@@ -110,15 +110,15 @@ export default function ResumeAnalysisView({
         aria-live="polite"
       >
         <span className="spinner" aria-hidden="true" />
-        Loading analysis…
+        Loading resume review…
       </div>
     );
   }
 
   return (
     <SectionAccordion
-      title="CV Skills & Profile"
-      subtitle={`${filename} · ${analysis.skills.length} skills · ${totalSignals} extracted signals`}
+      title="Resume profile"
+      subtitle={`${filename} · ${analysis.skills.length} skills · ${totalSignals} details found`}
       defaultExpanded
       expanded={expanded}
       onExpandedChange={onExpandedChange}
@@ -131,7 +131,7 @@ export default function ResumeAnalysisView({
             label="Achievements"
             value={analysis.quantified_achievements.length}
           />
-          <Stat label="Total Signals" value={totalSignals} />
+          <Stat label="Details found" value={totalSignals} />
         </dl>
 
         <div className="grid items-start gap-2.5 md:grid-cols-2">
@@ -152,7 +152,7 @@ export default function ResumeAnalysisView({
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-md border border-border bg-surface-tint px-3 py-2">
+    <div className="rounded-xl border border-border bg-surface-tint px-3 py-2">
       <dt className="section-label">{label}</dt>
       <dd className="mt-1 text-xl font-semibold tabular-nums text-ink">
         {value}

@@ -35,8 +35,8 @@ export default function AskPanel({
 
   const selectedDocument = documents.find((doc) => doc.id === selectedDocumentId);
   const scopeLabel = selectedDocument
-    ? `Scoped to ${selectedDocument.filename}`
-    : "Scoped to all documents";
+    ? `Asking about ${selectedDocument.filename}`
+    : "Asking about every file";
 
   const trimmedQuestion = question.trim();
   const hasEnoughInput = trimmedQuestion.length >= MIN_QUESTION_LENGTH;
@@ -77,7 +77,7 @@ export default function AskPanel({
     >
       <header className="mb-4 shrink-0 border-b border-border pb-3">
         <h2 id="ask-heading" className="text-base font-semibold text-ink">
-          Ask
+          Ask a question
         </h2>
         <p className="mt-1 truncate text-sm text-muted">{scopeLabel}</p>
       </header>
@@ -88,7 +88,9 @@ export default function AskPanel({
             <div>
               <p className="text-sm font-medium text-ink">No questions yet</p>
               <p className="mt-1 max-w-sm text-sm text-muted">
-                Ask something about your uploaded documents.
+                {selectedDocument
+                  ? `Ask something about ${selectedDocument.filename}.`
+                  : "Ask something about your uploaded documents."}
               </p>
             </div>
           </div>
@@ -101,14 +103,14 @@ export default function AskPanel({
                 answer={entry.answer}
                 scopeLabel={
                   entry.documentFilename
-                    ? `Scoped to ${entry.documentFilename}`
-                    : "Scoped to all documents"
+                    ? `About ${entry.documentFilename}`
+                    : "About every file"
                 }
               />
             ))}
             {isAsking && (
               <div
-                className="flex items-center gap-2 rounded-md border border-border bg-surface-tint px-3 py-4 text-sm text-muted"
+                className="flex items-center gap-2 rounded-xl border border-border bg-surface-tint px-3 py-4 text-sm text-muted"
                 role="status"
                 aria-live="polite"
               >
@@ -149,7 +151,7 @@ export default function AskPanel({
             className="btn-primary order-1 w-full sm:order-2 sm:w-auto"
           >
             {isAsking && <span className="spinner-on-dark" aria-hidden="true" />}
-            {isAsking ? "Asking…" : "Ask"}
+            {isAsking ? "Looking…" : "Get answer"}
           </button>
         </div>
         {(validationError || error) && (

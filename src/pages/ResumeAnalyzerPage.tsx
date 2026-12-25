@@ -8,8 +8,10 @@ import {
   scoreResumeAgainstJd,
   generateCoverLetter,
 } from "../api";
+import PipelineBanner from "../components/PipelineBanner";
 import UploadZone from "../components/UploadZone";
 import WorkspaceShell from "../components/WorkspaceShell";
+import { useSettingsRevision } from "../hooks/useSettingsRevision";
 import JdScorePanel from "../components/resume/JdScorePanel";
 import ResumeAnalysisView from "../components/resume/ResumeAnalysisView";
 import ResumeList from "../components/resume/ResumeList";
@@ -56,6 +58,7 @@ export default function ResumeAnalyzerPage() {
   const [listError, setListError] = useState<string | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [cvExpanded, setCvExpanded] = useState(true);
+  const settingsRevision = useSettingsRevision();
 
   const showResume = useCallback(
     (resume: NormalizedResume, analysis?: ResumeAnalysisData) => {
@@ -128,7 +131,7 @@ export default function ResumeAnalyzerPage() {
     return () => {
       cancelled = true;
     };
-  }, [fetchResumes, loadDetail]);
+  }, [fetchResumes, loadDetail, settingsRevision]);
 
   const handleSelect = (key: string) => {
     const resume = resumes.find((item) => item.key === key);
@@ -279,18 +282,23 @@ export default function ResumeAnalyzerPage() {
 
   return (
     <WorkspaceShell
-      sidebarLabel="Library"
-      mainLabel="Analysis"
+      title="Resume review"
+      description="Review a resume, check how well it matches a job, and save applications."
+      sidebarLabel="Resumes"
+      mainLabel="Review"
       sidebar={
         <>
+          <PipelineBanner area="Resume review" />
           <UploadZone
             onUpload={handleUpload}
             isUploading={isUploading}
-            title="Upload resume"
-            hint="Drop a PDF resume here, or browse"
+            title="Add a resume"
+            hint="Drop a PDF resume here, or choose a file"
             accept=".pdf,application/pdf"
             validateFile={isResumeFile}
-            buttonLabel="Analyze resume"
+            buttonLabel="Review resume"
+            busyLabel="Reviewing…"
+            successLabel="Resume review is ready."
           />
           <div className="h-px bg-border" />
           <ResumeList
@@ -324,7 +332,7 @@ export default function ResumeAnalyzerPage() {
                   {showEmpty ? "No resumes yet" : "No resume selected"}
                 </p>
                 <p className="mt-1 max-w-sm text-sm text-muted">
-                  Upload a resume or pick one from the library to view analysis.
+                  Add a resume or choose one from the list to review it.
                 </p>
               </div>
             </div>

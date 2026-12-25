@@ -32,11 +32,11 @@ function defaultIsPdf(file: File): string | null {
 export default function UploadZone({
   onUpload,
   isUploading,
-  title = "Upload document",
-  hint = "Drop a PDF here, or browse",
+  title = "Add a PDF",
+  hint = "Drop a PDF here, or choose a file",
   accept = ".pdf,application/pdf",
   validateFile = defaultIsPdf,
-  buttonLabel = "Upload",
+  buttonLabel = "Add file",
   busyLabel = "Processing…",
   successLabel = "Ready — processing complete.",
   maxBytes = MAX_UPLOAD_BYTES,
@@ -128,7 +128,7 @@ export default function UploadZone({
         }}
         onDrop={handleDrop}
         className={[
-          "rounded-md border border-dashed px-4 py-6 text-center transition-colors",
+          "rounded-2xl border border-dashed px-4 py-6 text-center transition-colors",
           isDragging
             ? "border-primary bg-primary-muted"
             : "border-border-strong bg-surface-tint hover:border-primary/40",
@@ -148,7 +148,7 @@ export default function UploadZone({
           disabled={isUploading}
           className="btn-secondary mt-3"
         >
-          Browse
+          Choose file
         </button>
         <input
           ref={inputRef}
@@ -161,7 +161,7 @@ export default function UploadZone({
       </div>
 
       {selectedFile && (
-        <div className="rounded-md border border-border bg-surface-tint px-3 py-2 text-sm">
+        <div className="rounded-xl border border-border bg-surface-tint px-3 py-2 text-sm">
           <p className="truncate font-medium text-ink">{selectedFile.name}</p>
           <p className="mt-0.5 text-xs text-muted">
             {formatFileSize(selectedFile.size)}

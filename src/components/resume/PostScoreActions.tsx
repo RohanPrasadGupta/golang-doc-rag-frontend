@@ -63,7 +63,7 @@ export default function PostScoreActions({
       setActionError(
         error instanceof Error
           ? error.message
-          : "Failed to save job to tracker.",
+          : "Could not save this application.",
       );
     } finally {
       setIsSavingApplied(false);
@@ -89,8 +89,7 @@ export default function PostScoreActions({
             Actions
           </h4>
           <p className="mt-0.5 text-xs text-muted">
-            Generate a cover letter on demand or log this role in your
-            application tracker.
+            Write a cover letter, or save this role to Job applications.
           </p>
         </div>
 
@@ -110,7 +109,7 @@ export default function PostScoreActions({
               ? "Generating…"
               : coverLetterResult
                 ? "Cover letter ready"
-                : "Generate Cover Letter"}
+                : "Write cover letter"}
           </button>
 
           {isApplied ? (
@@ -119,7 +118,7 @@ export default function PostScoreActions({
               className="inline-flex items-center gap-2 rounded-lg border border-success/30 bg-success-muted px-3.5 py-2 text-sm font-medium text-success transition-colors hover:bg-emerald-100"
             >
               <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
-              Added to Tracker
+              Saved to Job applications
             </Link>
           ) : (
             <button
@@ -133,7 +132,7 @@ export default function PostScoreActions({
               ) : (
                 <Briefcase className="h-4 w-4" aria-hidden="true" />
               )}
-              {isSavingApplied ? "Saving…" : "Mark as Applied"}
+              {isSavingApplied ? "Saving…" : "Save application"}
             </button>
           )}
         </div>

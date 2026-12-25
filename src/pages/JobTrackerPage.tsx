@@ -12,6 +12,8 @@ import {
   listJobApplications,
   updateJobApplicationStatus,
 } from "../api";
+import PipelineBanner from "../components/PipelineBanner";
+import SelectField from "../components/SelectField";
 import type { JobApplication, JobApplicationStatus } from "../types";
 
 const STATUS_OPTIONS: { value: JobApplicationStatus; label: string }[] = [
@@ -123,24 +125,27 @@ export default function JobTrackerPage() {
       <div className="panel-body min-h-0 gap-4 overflow-y-auto overscroll-contain">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-ink">
-              Application Tracker
+            <h1 className="page-title">
+              Job applications
             </h1>
-            <p className="text-xs text-muted">
-              Essential details recorded from roles you marked as applied.
+            <p className="text-sm text-muted">
+              Roles you marked as applied, with match scores and status.
             </p>
+            <div className="mt-2">
+              <PipelineBanner area="Job applications" />
+            </div>
           </div>
           <Link to="/resume-analyzer" className="btn-primary w-full sm:w-auto">
-            Score another job
+            Check another job
           </Link>
         </div>
 
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard label="Total Applied" value={String(applications.length)} />
+          <StatCard label="Applied" value={String(applications.length)} />
           <StatCard label="Interviewing" value={String(interviewingCount)} />
           <StatCard label="Offers" value={String(offerCount)} />
           <StatCard
-            label="Avg Match"
+            label="Average match"
             value={applications.length > 0 ? `${avgScore}%` : "—"}
           />
         </dl>
@@ -154,7 +159,7 @@ export default function JobTrackerPage() {
         {isLoading ? (
           <div className="flex flex-1 items-center justify-center gap-2 text-sm text-muted">
             <span className="spinner" aria-hidden="true" />
-            Loading tracked applications…
+            Loading applications…
           </div>
         ) : applications.length === 0 ? (
           <div className="empty-state">
@@ -164,12 +169,12 @@ export default function JobTrackerPage() {
                 aria-hidden="true"
               />
               <p className="text-sm font-semibold text-ink">
-                No tracked applications yet
+                No applications yet
               </p>
               <p className="max-w-sm text-sm text-muted">
-                Score a resume against a job description, then click{" "}
-                <span className="font-medium text-ink">Mark as Applied</span> to
-                save the role here.
+                Check a resume against a job, then click{" "}
+                <span className="font-medium text-ink">Save application</span> to
+                keep the role here.
               </p>
             </div>
           </div>
@@ -214,7 +219,7 @@ export default function JobTrackerPage() {
                       </span>
                       {app.resume_filename && (
                         <span className="truncate">
-                          CV: {app.resume_filename}
+                          Resume: {app.resume_filename}
                         </span>
                       )}
                     </div>
@@ -242,24 +247,20 @@ export default function JobTrackerPage() {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    <select
-                      aria-label={`Status for ${app.job_title}`}
+                    <SelectField
+                      ariaLabel={`Status for ${app.job_title}`}
                       value={app.status}
                       disabled={updatingId === app.id}
-                      onChange={(e) =>
+                      size="sm"
+                      className={`min-w-32 ${statusTone(app.status)}`}
+                      options={STATUS_OPTIONS}
+                      onChange={(value) =>
                         void handleStatusChange(
                           app.id,
-                          e.target.value as JobApplicationStatus,
+                          value as JobApplicationStatus,
                         )
                       }
-                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 ${statusTone(app.status)}`}
-                    >
-                      {STATUS_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
 
                     <button
                       type="button"

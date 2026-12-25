@@ -27,7 +27,7 @@ export default function KeywordSection({
   if (items.length === 0) return null;
 
   return (
-    <section className="overflow-hidden rounded-md border border-border">
+    <section className="overflow-hidden rounded-xl border border-border">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}

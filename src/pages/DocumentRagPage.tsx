@@ -8,7 +8,9 @@ import {
 import AskPanel from "../components/AskPanel";
 import DocumentList from "../components/DocumentList";
 import UploadZone from "../components/UploadZone";
+import PipelineBanner from "../components/PipelineBanner";
 import WorkspaceShell from "../components/WorkspaceShell";
+import { useSettingsRevision } from "../hooks/useSettingsRevision";
 import type { ConversationEntry, Document } from "../types";
 
 export default function DocumentRagPage() {
@@ -22,6 +24,7 @@ export default function DocumentRagPage() {
   const [isAsking, setIsAsking] = useState(false);
   const [documentsError, setDocumentsError] = useState<string | null>(null);
   const [askError, setAskError] = useState<string | null>(null);
+  const settingsRevision = useSettingsRevision();
 
   const fetchDocuments = useCallback(async () => {
     setIsLoadingDocuments(true);
@@ -35,7 +38,7 @@ export default function DocumentRagPage() {
       );
     } catch (error) {
       setDocumentsError(
-        error instanceof Error ? error.message : "Failed to load documents.",
+        error instanceof Error ? error.message : "Could not load files.",
       );
     } finally {
       setIsLoadingDocuments(false);
@@ -45,7 +48,7 @@ export default function DocumentRagPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- standard fetch-on-mount pattern
     void fetchDocuments();
-  }, [fetchDocuments]);
+  }, [fetchDocuments, settingsRevision]);
 
   const handleDelete = async (document: Document) => {
     await deleteDocument({ id: document.id, s3_path: document.s3_path });
@@ -101,11 +104,22 @@ export default function DocumentRagPage() {
 
   return (
     <WorkspaceShell
-      sidebarLabel="Library"
-      mainLabel="Ask"
+      title="Ask documents"
+      description="Add PDFs, then ask questions about one file or your whole collection."
+      sidebarLabel="Files"
+      mainLabel="Answers"
       sidebar={
         <>
-          <UploadZone onUpload={handleUpload} isUploading={isUploading} />
+          <PipelineBanner area="Ask documents" />
+          <UploadZone
+            onUpload={handleUpload}
+            isUploading={isUploading}
+            title="Add a PDF"
+            hint="Drop a PDF here, or choose a file"
+            buttonLabel="Add document"
+            busyLabel="Adding…"
+            successLabel="Ready. You can ask questions about this file."
+          />
           <div className="h-px bg-border" />
           <DocumentList
             documents={documents}

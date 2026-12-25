@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 interface WorkspaceShellProps {
   sidebar: ReactNode;
   main: ReactNode;
+  title?: string;
+  description?: string;
   sidebarLabel?: string;
   mainLabel?: string;
 }
@@ -11,7 +13,9 @@ interface WorkspaceShellProps {
 export default function WorkspaceShell({
   sidebar,
   main,
-  sidebarLabel = "Library",
+  title,
+  description,
+  sidebarLabel = "Files",
   mainLabel = "Workspace",
 }: WorkspaceShellProps) {
   const [mobilePane, setMobilePane] = useState<"sidebar" | "main">("main");
@@ -28,10 +32,19 @@ export default function WorkspaceShell({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
+      {(title || description) && (
+        <header className="shrink-0">
+          {title && <h1 className="page-title">{title}</h1>}
+          {description && (
+            <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>
+          )}
+        </header>
+      )}
+
       <div
         role="tablist"
         aria-label="Workspace views"
-        className="grid shrink-0 grid-cols-2 gap-1 rounded-md border border-border bg-surface-raised p-1 lg:hidden"
+        className="grid shrink-0 grid-cols-2 gap-1 rounded-2xl border border-border bg-surface-raised p-1 lg:hidden"
       >
         {(
           [
@@ -46,7 +59,7 @@ export default function WorkspaceShell({
             aria-selected={mobilePane === pane}
             onClick={() => setMobilePane(pane)}
             className={[
-              "rounded-md px-3 py-2 text-sm font-medium transition-colors",
+              "rounded-xl px-3 py-2 text-sm font-medium transition-colors",
               mobilePane === pane
                 ? "bg-primary text-primary-foreground"
                 : "text-muted hover:text-ink",

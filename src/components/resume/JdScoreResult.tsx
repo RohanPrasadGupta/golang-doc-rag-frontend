@@ -21,7 +21,7 @@ export default function JdScoreResult({ result }: JdScoreResultProps) {
   return (
     <div className="mt-4 space-y-3 border-t border-border pt-4">
       <SectionAccordion
-        title="Resume Match"
+        title="Resume match"
         subtitle={`Overall score ${scoring.overall_score}/100`}
         defaultExpanded
       >
@@ -83,7 +83,7 @@ function JdReportSection({ report }: { report: JdReport }) {
 
       {report.summary && (
         <div className="rounded-md border border-border bg-surface-tint p-3">
-          <p className="section-label mb-1.5">JD summary</p>
+          <p className="section-label mb-1.5">Job summary</p>
           <p className="text-sm leading-relaxed text-ink-soft">{report.summary}</p>
         </div>
       )}
@@ -163,7 +163,7 @@ function ScoringSection({ scoring }: { scoring: JdScoringResult }) {
       {hasAdditions && (
         <div className="rounded-lg border border-warning/30 bg-warning-muted/60 p-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-warning">
-            What to add to your CV for this role
+            What to add to your resume for this role
           </p>
           {scoring.missing_skills.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">

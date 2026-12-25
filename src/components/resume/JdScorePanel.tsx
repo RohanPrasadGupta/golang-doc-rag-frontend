@@ -45,7 +45,7 @@ export default function JdScorePanel({
       return;
     }
     if (!resumeId) {
-      setError("Select a resume before scoring.");
+      setError("Choose a resume before checking the job match.");
       return;
     }
 
@@ -59,7 +59,7 @@ export default function JdScorePanel({
     } catch (err) {
       setResult(null);
       setError(
-        err instanceof Error ? err.message : "Failed to score resume against JD.",
+        err instanceof Error ? err.message : "Could not check the job match.",
       );
     } finally {
       setIsScoring(false);
@@ -69,7 +69,7 @@ export default function JdScorePanel({
   return (
     <section
       aria-labelledby="jd-score-heading"
-      className="shrink-0 rounded-md border border-border bg-surface-tint p-3 sm:p-4"
+      className="shrink-0 rounded-2xl border border-border bg-surface-tint p-3 sm:p-4"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1 space-y-3">
@@ -78,10 +78,10 @@ export default function JdScorePanel({
               id="jd-score-heading"
               className="text-sm font-semibold text-ink"
             >
-              Score against job description
+              Check job match
             </h3>
             <p className="mt-1 text-xs text-muted">
-              Comparing with{" "}
+              Comparing this job with{" "}
               <span className="font-medium text-ink-soft">{resumeFilename}</span>
             </p>
           </div>
@@ -111,7 +111,7 @@ export default function JdScorePanel({
                 {isScoring && (
                   <span className="spinner-on-dark" aria-hidden="true" />
                 )}
-                {isScoring ? "Scoring…" : "Score resume against JD"}
+                {isScoring ? "Checking…" : "Check job match"}
               </button>
             </div>
             {error && (
@@ -126,7 +126,7 @@ export default function JdScorePanel({
           <ScoreRing
             score={result?.scoring.overall_score ?? null}
             isLoading={isScoring}
-            label="JD match"
+            label="Job match"
           />
         </div>
       </div>

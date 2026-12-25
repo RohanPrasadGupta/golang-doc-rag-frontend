@@ -59,7 +59,7 @@ export default function DocumentList({
       className="flex min-h-0 flex-1 flex-col"
     >
       <h2 id="documents-heading" className="text-sm font-semibold text-ink">
-        Documents
+        Your files
       </h2>
 
       {isLoading && (
@@ -88,15 +88,15 @@ export default function DocumentList({
                 : "list-item-idle border-border",
             ].join(" ")}
           >
-            <span className="font-medium">All documents</span>
+            <span className="font-medium">Every file</span>
             <span className="mt-0.5 block text-xs text-muted">
-              Search across every PDF
+              Search every document
             </span>
           </button>
 
           {documents.length === 0 ? (
-            <div className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm text-muted">
-              No documents yet.
+            <div className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted">
+              No files yet. Add a PDF to get started.
             </div>
           ) : (
             documents.map((doc) => {
@@ -116,7 +116,7 @@ export default function DocumentList({
                   >
                     <p className="truncate font-medium">{doc.filename}</p>
                     <p className="mt-0.5 text-xs text-muted">
-                      {doc.chunk_count} chunks · {formatDate(doc.created_at)}
+                      {doc.chunk_count} {doc.chunk_count === 1 ? "section" : "sections"} · {formatDate(doc.created_at)}
                     </p>
                   </button>
                   <button
@@ -149,14 +149,14 @@ export default function DocumentList({
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-dialog-title"
-            className="w-full max-w-sm rounded-lg border border-border bg-surface-raised p-5"
+            className="w-full max-w-sm rounded-2xl border border-border bg-surface-raised p-5"
             onClick={(event) => event.stopPropagation()}
           >
             <h3
               id="delete-dialog-title"
               className="text-base font-semibold text-ink"
             >
-              Delete document?
+              Delete this file?
             </h3>
             <p className="mt-2 text-sm text-muted">
               <span className="font-medium text-ink">
